@@ -1,0 +1,19 @@
+[
+  {
+    "title": "AI Engineer",
+    "description": "Build machine learning and FastAPI applications",
+    "skills": [
+      "Python",
+      "FastAPI",
+      "Machine Learning"
+    ]
+  },
+  {
+    "title": "Android Developer",
+    "description": "Build Android applications",
+    "skills": [
+      "Kotlin",
+      "Android"
+    ]
+  }
+]
