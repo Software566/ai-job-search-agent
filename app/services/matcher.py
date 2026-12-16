@@ -1,7 +1,6 @@
-from typing import Dict, List
-
+from typing import List,Dict
 from app.services.semantic_matcher import SemanticMatcher
-from typing import Dict, List
+from typing import Dict,List
 
 
 
@@ -12,18 +11,15 @@ class JobExplanationService:
     """
 
     def generate_explanation(
-        self,
-        candidate_skills: List[str],
-        job_result: Dict
+            self,
+            candidate_skills: List[str],
+            job_result : Dict
     ) -> str:
         """
         Explain why the candidate matches the job.
         """
 
-        matched = job_result.get(
-            "matched_skills",
-            []
-        )
+        matched = job_result.get("matched_skills",[])
 
         missing = job_result.get(
             "missing_skills",

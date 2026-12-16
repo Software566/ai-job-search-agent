@@ -186,6 +186,7 @@ recommended for production benchmarking.
 | --- | --- |
 | Language | Python |
 | API | FastAPI, Uvicorn |
+| Frontend | Streamlit |
 | PDF processing | pypdf |
 | Text embeddings | Sentence Transformers |
 | Vector search | FAISS |
@@ -220,6 +221,7 @@ ai-job-search-agent/
 │   ├── dataset.json
 │   ├── metrics.py
 │   └── evaluate.py
+├── streamlit_app.py
 ├── requirements.txt
 ├── README.md
 └── readme.mnd
@@ -288,11 +290,31 @@ pip install -r requirements.txt
 
 ### 3. Start the API
 
+In one terminal:
+
 ```bash
 uvicorn app.main:app --reload
 ```
 
-Open the API at `http://127.0.0.1:8000` and the interactive documentation at
+### 4. Start the Streamlit frontend
+
+In another terminal:
+
+```bash
+streamlit run streamlit_app.py
+```
+
+Open the frontend at `http://localhost:8501`. It connects to the API at
+`http://127.0.0.1:8000` by default. To use a different API host, set
+`JOB_SEARCH_API_URL` before starting Streamlit.
+
+For a hosted frontend, set `JOB_SEARCH_API_URL` in the hosting provider's
+environment settings to the publicly reachable FastAPI URL; `127.0.0.1` only
+works when both services run on the same machine. Before accepting public
+resumes, configure HTTPS, a privacy notice, and appropriate access and
+rate-limit controls for the API.
+
+The API is available at `http://127.0.0.1:8000`, and its interactive documentation is at
 [`http://127.0.0.1:8000/docs`](http://127.0.0.1:8000/docs).
 
 The first search may take longer while the sentence-embedding model loads.

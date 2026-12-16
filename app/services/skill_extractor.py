@@ -80,5 +80,4 @@ class SkillExtractor:
         for skill in sorted(self.SKILLS, key=lambda item: len(item), reverse=True):
             if skill in text and skill not in found_skills:
                 found_skills.append(skill)
-
         return sorted(found_skills)
