@@ -309,8 +309,17 @@ Open the frontend at `http://localhost:8501`. It connects to the API at
 `JOB_SEARCH_API_URL` before starting Streamlit.
 
 For a hosted frontend, set `JOB_SEARCH_API_URL` in the hosting provider's
-environment settings to the publicly reachable FastAPI URL; `127.0.0.1` only
-works when both services run on the same machine. Before accepting public
+environment settings to the publicly reachable FastAPI URL. In Streamlit
+Community Cloud, add it under **App settings → Secrets**:
+
+```toml
+JOB_SEARCH_API_URL = "https://<your-api-service>.onrender.com"
+```
+
+The `render.yaml` file can be used to create the FastAPI web service on Render.
+After deploying it, copy its public URL into the Streamlit secret above.
+`127.0.0.1` only works when both services run on the same machine. Without a
+configured job provider, the API returns demo listings. Before accepting public
 resumes, configure HTTPS, a privacy notice, and appropriate access and
 rate-limit controls for the API.
 

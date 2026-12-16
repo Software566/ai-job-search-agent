@@ -5,9 +5,24 @@ from urllib.parse import urlparse
 
 import requests
 import streamlit as st
+from streamlit.errors import StreamlitSecretNotFoundError
 
 
-API_BASE_URL = os.getenv("JOB_SEARCH_API_URL", "http://127.0.0.1:8000").rstrip("/")
+def _get_api_base_url() -> str:
+    api_base_url = os.getenv("JOB_SEARCH_API_URL")
+    if api_base_url is None:
+        try:
+            api_base_url = st.secrets["JOB_SEARCH_API_URL"]
+        except (KeyError, StreamlitSecretNotFoundError):
+            api_base_url = "http://127.0.0.1:8000"
+
+    api_base_url = api_base_url.strip()
+    if not api_base_url:
+        raise ValueError("JOB_SEARCH_API_URL must not be empty")
+    return api_base_url.rstrip("/")
+
+
+API_BASE_URL = _get_api_base_url()
 
 st.set_page_config(
     page_title="Career Compass | AI Job Search",
