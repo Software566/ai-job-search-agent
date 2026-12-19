@@ -18,9 +18,9 @@ The system combines:
 - **Resume parsing** — extracts text from PDF resumes.
 - **Skill extraction** — finds technical and professional skills.
 - **Role inference** — suggests a role when one is not provided.
-- **Semantic matching** — compares the meaning of the resume and job
-  description.
-- **Hybrid ranking** — combines skill match and semantic similarity.
+- **Lightweight text matching** — compares resume and job-description terms
+  without loading a large model in the API process.
+- **Hybrid ranking** — combines skill match and text similarity.
 - **Match details** — shows matched and missing skills for each job.
 - **Evaluation** — measures the quality of ranked results.
 
@@ -40,8 +40,8 @@ flowchart TD
     C --> E[Search jobs by role and location]
     D --> E
     E --> F[Calculate skill match]
-    E --> G[Calculate semantic similarity]
-    F --> H[Combine scores: 60% skills + 40% meaning]
+    E --> G[Calculate lightweight text similarity]
+    F --> H[Combine scores: 60% skills + 40% text similarity]
     G --> H
     H --> I[Sort jobs by match score]
     I --> J[Return jobs with scores and matched/missing skills]
@@ -106,7 +106,7 @@ flowchart TD
 3. The skill extractor identifies skills; the application infers a role if
    needed.
 4. The job service retrieves and standardizes job listings.
-5. The matcher scores jobs using skills and semantic similarity.
+5. The matcher scores jobs using skills and lightweight text similarity.
 6. The API returns jobs sorted by match score, with matched and missing skills.
 
 ### Component responsibilities
@@ -120,7 +120,7 @@ flowchart TD
 | JobIngestionService | Requests and standardizes job listings |
 | JobAPI | Uses a configured provider or returns demo jobs |
 | JobMatcher | Scores and ranks jobs |
-| SemanticMatcher | Compares resume and job-description meaning |
+| SemanticMatcher | Compares resume and job-description terms using cosine similarity |
 | FAISS VectorStore | Stores and searches job vectors in the optional retrieval path |
 | Evaluation module | Calculates ranking metrics |
 
@@ -128,14 +128,14 @@ flowchart TD
 
 ## ⚙️ Ranking Algorithm
 
-Each job is scored using skills and semantic similarity:
+Each job is scored using skills and lightweight text similarity:
 
 ```text
 Skill score
     = matched required skills / total required skills
 
-Semantic score
-    = similarity between resume and job-description embeddings
+Text similarity score (returned as `semantic_score` for API compatibility)
+    = cosine similarity of resume and job-description terms and adjacent terms
 
 Match score
     = 0.60 × skill score
@@ -326,7 +326,9 @@ rate-limit controls for the API.
 The API is available at `http://127.0.0.1:8000`, and its interactive documentation is at
 [`http://127.0.0.1:8000/docs`](http://127.0.0.1:8000/docs).
 
-The first search may take longer while the sentence-embedding model loads.
+The main search endpoint uses lightweight text matching and does not load the
+sentence-embedding model. The separate FAISS/RAG components still use that
+model and may require more memory if enabled.
 
 ---
 

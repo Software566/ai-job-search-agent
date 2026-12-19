@@ -86,7 +86,7 @@ class JobExplanationService:
 class JobMatcher:
     """
     Match candidates with jobs using
-    skills and semantic similarity.
+    skills and lightweight text similarity.
     """
 
     def __init__(self):
@@ -139,10 +139,10 @@ class JobMatcher:
             skill_score = 0
 
         # ------------------------------------------
-        # Semantic score
+        # Text similarity score
         # ------------------------------------------
 
-        semantic_score = (
+        text_similarity_score = (
             self.semantic_matcher.calculate_similarity(
                 resume_text,
                 job.get("description", "")
@@ -155,7 +155,7 @@ class JobMatcher:
 
         final_score = (
             skill_score * 0.6
-            + semantic_score * 0.4
+            + text_similarity_score * 0.4
         )
 
         return {
@@ -165,7 +165,7 @@ class JobMatcher:
             "location": job.get("location"),
             "match_score": round(final_score, 2),
             "skill_score": round(skill_score, 2),
-            "semantic_score": semantic_score,
+            "semantic_score": text_similarity_score,
             "matched_skills": matched,
             "missing_skills": missing,
             "description": job.get("description"),

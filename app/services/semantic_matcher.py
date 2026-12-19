@@ -1,53 +1,83 @@
-from sentence_transformers import SentenceTransformer
+import re
+from collections import Counter
+from math import sqrt
+
+
+_TOKEN_PATTERN = re.compile(r"[a-z0-9][a-z0-9+#.]*")
+_STOP_WORDS = {
+    "a",
+    "about",
+    "an",
+    "and",
+    "are",
+    "as",
+    "at",
+    "be",
+    "been",
+    "by",
+    "for",
+    "from",
+    "have",
+    "in",
+    "into",
+    "is",
+    "it",
+    "of",
+    "on",
+    "or",
+    "our",
+    "that",
+    "the",
+    "their",
+    "this",
+    "to",
+    "was",
+    "were",
+    "with",
+    "you",
+    "your",
+}
 
 
 class SemanticMatcher:
-    """
-    Calculate semantic similarity between
-    resume text and job descriptions.
-    """
+    """Calculate lightweight token similarity without loading an ML model."""
 
-    def __init__(self):
-        """
-        Load the embedding model.
-        """
-
-        self.model = SentenceTransformer(
-            "all-MiniLM-L6-v2"
+    @staticmethod
+    def _features(text: str) -> Counter[tuple[str, ...]]:
+        tokens = [
+            token
+            for token in _TOKEN_PATTERN.findall(text.lower())
+            if token not in _STOP_WORDS
+        ]
+        features: Counter[tuple[str, ...]] = Counter(
+            (token,) for token in tokens
         )
+        features.update(
+            {
+                (left, right): 1.5
+                for left, right in zip(tokens, tokens[1:])
+            }
+        )
+        return features
 
     def calculate_similarity(
         self,
         resume_text: str,
-        job_description: str
+        job_description: str,
     ) -> float:
-        """
-        Calculate semantic similarity between
-        resume and job description.
-        """
-
+        """Return cosine similarity of word and adjacent-word features, 0–100."""
         if not resume_text or not job_description:
             return 0.0
 
-        # Convert text into embeddings
-        resume_embedding = self.model.encode(
-            resume_text,
-            convert_to_tensor=True
+        resume_features = self._features(resume_text)
+        job_features = self._features(job_description)
+        if not resume_features or not job_features:
+            return 0.0
+
+        dot_product = sum(
+            count * job_features.get(feature, 0)
+            for feature, count in resume_features.items()
         )
-
-        job_embedding = self.model.encode(
-            job_description,
-            convert_to_tensor=True
-        )
-
-        # Calculate cosine similarity
-        similarity = self.model.similarity(
-            resume_embedding,
-            job_embedding
-        )
-
-        # Convert tensor to normal Python number
-        score = float(similarity.item())
-
-        # Convert 0-1 into 0-100
-        return round(score * 100, 2)
+        resume_norm = sqrt(sum(count * count for count in resume_features.values()))
+        job_norm = sqrt(sum(count * count for count in job_features.values()))
+        return round((dot_product / (resume_norm * job_norm)) * 100, 2)
